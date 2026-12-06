@@ -1,0 +1,6 @@
+[submodule "code/pureqoin"]
+	path = code/pureqoin
+	url = https://github.com/PureQoin/pureqoin.git
+[submodule "code/pureqoin-go"]
+	path = code/pureqoin-go
+	url = https://github.com/PureQoin/pureqoin-go.git

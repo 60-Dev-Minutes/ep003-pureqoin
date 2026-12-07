@@ -1,36 +1,38 @@
-# 01 — Zero-supply issuance: 0 → 2 → 8 PQN
+# 01 — Zero supply, time-based issuance, final and anchored payments
 
 ```sh
 make demo
 ```
 
-What happens (real output from `evidence/2026-12-07/demo.json`):
+Real output (`code/pureqoin/evidence/2026-12-08/logs/demo.log`):
 
 ```
-finalized state at height 0: supply 0 atoms
-finalized state at height 1: supply 200000000 atoms      # 2 PQN
-finalized state at height 4: supply 800000000 atoms      # 8 PQN
-block 1 QC: 3 signers round 0                            # 3 of 4 validators, 6 SLH-DSA signatures
+height 1: +5547 ms of consensus time -> supply 5.54700000 PQN (two nodes agree)
+height 2: +5033 ms of consensus time -> supply 10.58000000 PQN (two nodes agree)
+height 3: +5021 ms of consensus time -> supply 15.60100000 PQN (two nodes agree)
+block 1 QC: 3 ML-DSA-87 precommits, round 0
 ```
 
-* There are **no allocations** in genesis. Coins only appear when a block is
-  finalized by a quorum certificate (QC) of ≥ 3 of the 4 validators, each
-  signing with **two** post-quantum signatures (SLH-DSA-SHA2-256f + SHAKE-256s).
-* Reward per block R = 2 PQN: 80 % to the scheduled validator, 20 % to the
-  contribution pool. Halving every 31,536,000 blocks, tail 0.1 PQN.
-* The supply values are read back from *historical* finalized state on three
-  different nodes (`GET /v1/state/{h}`), not from a UI.
+* Genesis has **no allocations**: supply is 0. Coins appear only in finalized blocks: each block
+  mints **1 PQN per second of consensus time** since the previous block (max 60 s per block),
+  80 % to the scheduled validator, 20 % to the contribution pool. An idle devnet makes a
+  heartbeat block every 5 s, so supply grows about 5 PQN per block here.
+* Supply values are read back from finalized history on two different nodes and checked
+  against the block times (`GET /v1/state/{h}`), not from a UI.
 
-Then a fresh wallet registers (free) and validator v0 pays it 1.5 PQN:
+Then a wallet with an **everyday ML-DSA-44 key** and an **offline SLH-DSA recovery key** registers
+(only the hash of the recovery key goes on chain), and validator v0 pays it 1.5 PQN:
 
 ```sh
-pqn keygen --out devnet/wallets/alice --suites 1
-pqn --wallet devnet/wallets/alice register --wait
-pqn --wallet devnet/v0/key send --to <alice id> --amount 1.5PQN --wait
+pqn keygen --out alice --suites 3 --recovery-out alice-recovery
+pqn --wallet alice register --wait
+pqn --wallet ~/.pureqoin-data/devnet/v0/key send --to <alice id> --amount 1.5PQN --wait
 #  PENDING  <txid> (admitted to mempool — not final)
-#  {"status":"FINALIZED","height":6,"qc_signatures":3,...}
-curl -s localhost:27602/v1/account/<alice id>     # liquid 150000000 — read from ANOTHER node
+#  {"status":"FINALIZED","finality":"final","qc_signatures":3,...}
+pqn wait-anchored <txid>
+#  {"finality":"anchored","height":5,...}
 ```
 
-`PENDING` (HTTP 202) and `FINALIZED` (in a block with a verified QC) are always
-reported separately.
+Every receipt says how settled it is: **pending** (admitted), **final** (a quorum certificate of
+ML-DSA-87 votes from ≥ 3 of 4 validators, within a block) and **anchored** (covered by an SLH-DSA
+certificate that re-certifies the chain every anchor window; 30 s on the devnet, 5 min by default).

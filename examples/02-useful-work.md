@@ -1,29 +1,41 @@
-# 02 — Useful-work mining on real public data
+# 02 — Useful work: data, hard search and AI inference
 
 ```sh
 make mining
 ```
 
-1. A **worker** wallet registers with zero funds. The sponsor (validator v1)
-   sends a 5,000-atom fee stipend (the worker needs 1,000 atoms to pay the claim fee).
-2. The sponsor opens a `sum-v1` job over **120 monthly CO₂ means from NOAA's
-   Mauna Loa Observatory (2015–2024)**, value = ppm × 100. Provenance and the
-   source file's SHA-256 are in `code/pureqoin/fixtures/jobs/`.
-   Reward 0.4 PQN escrowed from the sponsor + 0.1 PQN matched from the
-   contribution pool (bootstrap only; capped).
-3. The node **rejects** a claim from a different account (`not the designated
-   worker`) and a wrong result (`incorrect result`).
-4. `pqn-worker` computes `[count, sum, min, max]`, re-verifies it with an
-   independent code path, signs and claims:
+No hashing race: a sponsor escrows a reward for one reserved worker, the work is checked, the
+reward is released once. Three kinds of work (real output, `evidence/2026-12-08/logs/mining.log`):
 
-```json
-{"result":"[\"120\",\"4952865\",\"39782\",\"42691\"]","exec_us":1,"verify_us":1,
- "payment_pqn":"0.50000000 PQN","finalized_height":13,"electricity_wh":"unmeasured"}
+**1. Data aggregation (`sum-v1`)** — 120 monthly NOAA Mauna Loa CO₂ means. The chain recomputes
+the result.
+
+```
+rejected as expected (substituted-worker): "invalid: not the designated worker"
+rejected as expected (wrong-result): "invalid: incorrect result"
+rejected as expected (duplicate-claim): "invalid: unknown or closed job"
 ```
 
-5. Worker balance: 5000 − 1000 fee + 50,000,000 = **50,004,000 atoms**.
-6. A **duplicate** claim submitted to the node is rejected (`unknown or closed job`).
+**2. Hard to find, cheap to check (`sat-v1`)** — a 4-SAT formula with 1,500 variables and 12,000
+clauses. The worker's WalkSAT search took 830 ms here (harder instances take minutes); the chain
+checks the assignment in one pass over the clauses.
 
-The task proves the *mechanism* (escrow, reserved worker, deterministic
-verification, payout, rejection) — not that the computation has external value
-or is "green".
+```
+rejected as expected (wrong-assignment): "invalid: assignment does not satisfy the formula"
+```
+
+**3. AI inference (`infer-v1`)** — a real open-weight model (SmolLM2-135M-Instruct) answers a
+prompt. The worker posts a collateral; a designated verifier re-scores the claimed output in one
+teacher-forced pass (≈ 0.27 s here vs ≈ 1.8 s for the worker's generation).
+
+```
+honest worker: 99998000 -> 149996000 atoms   (+0.5 PQN reward, collateral back, 2 fees)
+cheating worker: 20000000 -> 9998000 atoms   (0.1 PQN collateral lost, no reward, 2 fees)
+```
+
+The honest output re-scores with a logit gap of exactly 0 (the runtime is deterministic); the
+tampered token is caught. A third job with `check_ppm 0` is paid without a check: sampling
+(e.g. 10 % of jobs) is what keeps verification overhead around 9 %.
+
+Honest limits: inference checks are **probabilistic and economic**, not a proof that a model ran;
+they trust the designated verifier; prompts are public. Energy is not metered.

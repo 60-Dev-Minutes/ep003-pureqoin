@@ -1,17 +1,21 @@
-# 07 — Don't trust the node: replay and verify
+# 07 — Independent verification
 
 ```sh
 make verify
 ```
 
-Exports genesis + every finalized block + QC from a node and replays it with:
+Exports genesis + every finalized block, quorum certificate and anchor certificate, then replays
+the chain twice: with the Rust client's own code and with the **independent Python verifier**
+(stdlib + ctypes libcrypto; written from the documents only). They must agree on the final state
+root, supply and anchored height.
 
-1. `pqn verify` (Rust transition code), and
-2. `verifier/pqn_verify.py` — an **independent** Python implementation
-   (stdlib + OpenSSL via ctypes, its own codec and state transition, written
-   without reading the Rust code).
+Three public chain fixtures in `code/pureqoin/fixtures/` are replayed identically by the Rust,
+Go and Python code paths:
 
-Both must agree on tip, state root and supply (`evidence/2026-12-07/verify.json`):
-116 blocks, 797 real signatures verified, identical roots. Tampering with any
-byte of a QC, block, amount, issuance, proposer or file encoding is rejected
-(35 verifier tests, 13 tamper cases).
+| fixture | what it covers |
+|---|---|
+| `chain-sample-tvk2` | small live devnet export (registrations, payment, anchors) |
+| `chain-sample-tvk2-full` | all 20 transaction kinds, jobs incl. inference pass/fail, channels with a reveal, evidence, stake transition, a sunset |
+| `chain-sample-tvk2-sunset` | live network that retires suites 3, 5 and 2; later QCs signed with SLH-DSA |
+
+The independent teams also found five spec problems while implementing (`DECISIONS.md` E-20…E-33).

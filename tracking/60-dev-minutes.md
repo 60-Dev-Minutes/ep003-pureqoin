@@ -19,7 +19,36 @@
 | 11:57 | Full §11 benchmark matrix launched (≈ 24 h machine time, unattended) |
 | ~12:15 | Docs, scorecard, evidence manifest, this episode repo |
 
+## Part 2 — TVK/2 (2026-12-08, NZDT; from file timestamps)
+
+| Time | Milestone |
+|---|---|
+| 2026-12-07 | Full TVK/1 benchmark stopped: 77 GB of node data in an hour nearly filled the disk |
+| 08:54 | Owner asks how to reach all three goals; design proposal written (`docs/proposals/TVK2-DESIGN.md`) |
+| after 08:54 | Owner approves: "if this goals are met, and this is still a decentralized Post quantum safe method then please update the whole shebang" |
+| 09:05 | TVK/2 spec draft (`docs/PROTOCOL-TVK2.md`) |
+| 09:18 | Open-weight model downloaded (SmolLM2-135M-Instruct, Apache-2.0) |
+| 09:32 | First TVK/2 devnet + demo; first fixture; **two independent agents launched** (Python verifier, Go client) |
+| 09:44 | NIST ACVP ML-DSA known-answer tests pass |
+| 09:47 | Sunset drill passes (incl. consensus on SLH-DSA after the vote suite is retired) |
+| 09:56 | Full fixture covering all 20 transaction kinds |
+| 09:59 | Fault suite 10/10 |
+| **10:15** | **TVK/2 gold gate: 2 Rust + 2 Go validators on one chain** |
+| 10:22 | 1,000 TPS smoke run: 988 TPS finalized, p95 1.46 s |
+
+What went wrong in part 2 (and was fixed):
+
+* Sunset certificates did not fit the transaction size limit → spec erratum E-21.
+* The independent Python team found four design problems (settle racing a reveal, a sponsor
+  judging its own job, a sunset freezing the validator set, unchecked consent bytes) → E-28…E-33.
+* A performance bug re-hashed the whole state on every incoming transaction (~8 tx/s admission)
+  until fixed.
+* The machine's `~/Documents` is synced by iCloud Drive, which duplicated benchmark folders
+  ("v0 2") and broke a run → chain data moved to `~/.pureqoin-data`, outside the repository.
+
 ## Human interventions
+
+Part 2: one approval of the TVK/2 direction; earlier questions about storage, cost and the goals.
 
 1. Answered 2 question rounds: separate `PureQoin` GitHub org; aim for gold
    (second client); full benchmark cross-product; record errata and keep going;
@@ -34,6 +63,8 @@ Nothing else — no code review, no debugging, no test fixes by a human.
 | Main session (Claude Opus 5.5) | spec analysis, Rust core/node/wallet/worker/bench, scripts, tests, docs, integration | — (see billing `/cost`) |
 | Independent verifier agent | Python verifier from documents only | ≈ 165k tokens, 12 min |
 | Independent client agent | Go full client from documents only | ≈ 338k tokens, 39 min |
+| Independent verifier agent (TVK/2) | Python verifier ported to TVK/2 from documents only | ≈ 285k tokens |
+| Independent client agent (TVK/2) | Go client ported to TVK/2 from documents only | ≈ 395k tokens |
 
 ## Tests and size
 

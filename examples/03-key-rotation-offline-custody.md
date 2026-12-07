@@ -1,22 +1,18 @@
-# 03 — Cryptographic evolution and offline custody
+# 03 — Keys evolve, ownership stays: rotation, recovery, offline custody
 
 ```sh
 make upgrade
 ```
 
-* **Rotation**: `carol` starts with one SLH-DSA-SHA2-256f key and adds a
-  SLH-DSA-SHAKE-256s key. The old policy signs the `rotate` tx, the new policy
-  signs a `consent` witness. Her account ID and balance don't change;
-  `policy_version` goes 0 → 1.
-* **Obsolete key rejected**: a payment signed only with the old single key is
-  rejected by the node (`bad witness`); the dual-signed payment finalizes.
-* **Encrypted backup**: Argon2id (64 MiB, t=3, p=1, random salt) + AES-256-GCM
-  with a 256-bit recovery secret. Restore is byte-identical; a wrong secret fails.
-* **Offline signing**: the online machine builds an *unsigned* payment
-  (`pqn tx build-pay`); the offline wallet shows chain, sender/recipient
-  addresses, amount, fee, nonce, expiry and policy, **refuses a wrong chain
-  ID**, signs; the online machine submits; it finalizes. Offline signing is not
-  offline settlement.
-* **Dual commitments**: the script recomputes both halves of a live state root
-  (SHA-512 and SHA3-512 of the canonical state bytes) in Python and checks
-  they match the node.
+* **Rotate** an everyday ML-DSA-44 account to a **hybrid** policy (SLH-DSA-SHAKE-256s AND
+  ML-DSA-65: both signatures required). The old key is refused afterwards.
+* **Lose the everyday key** and recover: the offline SLH-DSA recovery key (committed at
+  registration) authorizes new keys. The lost key is refused afterwards.
+* **Rotate the recovery key itself**: only possible with the current recovery key.
+* Encrypted backup (Argon2id + AES-256-GCM) and restore; wrong secret refused.
+* **Offline signing**: an online machine builds an unsigned payment; the offline wallet checks
+  chain, recipient, amount, fee, expiry and policy on its own display and signs; a wrong chain
+  ID is refused. Offline signing is not offline settlement.
+* Both halves of a state root (SHA-512 and SHA3-512) are recomputed independently.
+
+The account ID and address never change through any of this.

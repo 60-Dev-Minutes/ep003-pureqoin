@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PureQoin TVK/2 architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;background:#e9eaec}
+svg{display:block;width:1600px;height:900px;font-family:Geist,ui-sans-serif,system-ui,sans-serif}
+.kick{font-size:21px;font-weight:500;fill:#c23a00}
+.title{font-size:44px;font-weight:700;fill:#0d0d0e;letter-spacing:-.02em}
+.lab{font-size:21px;font-weight:700;fill:#0d0d0e}
+.num{font-size:16px;font-weight:500;fill:#c23a00}
+.t{font-size:18px;fill:#55585e}
+.tb{font-size:19px;font-weight:500;fill:#0d0d0e}
+.o{fill:#c23a00}
+.sm{font-size:15px;fill:#55585e}
+.panel{fill:#f7f7f8;stroke:#c9cbcf;stroke-width:1.5}
+.card{fill:#fff;stroke:#0d0d0e;stroke-width:2}
+.ocard{fill:#fff;stroke:#ff4f00;stroke-width:2.5}
+.arr{stroke:#0d0d0e;stroke-width:3;fill:none}
+.oarr{stroke:#ff4f00;stroke-width:3;fill:none;stroke-dasharray:8 7}
+.chip{fill:#fff;stroke:#0d0d0e;stroke-width:1.6}
+</style></head><body>
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PureQoin TVK/2 architecture: a wallet signs a payment with ML-DSA, four validators (two Rust, two Go) vote with ML-DSA and three of four votes make a block final in about a second; SLH-DSA anchors re-certify the chain every few minutes; useful-work jobs feed the validators; if ML-DSA is broken a sunset vote retires it and owners recover with their SLH-DSA recovery key.">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0d0d0e"/></marker>
+  <marker id="oh" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff4f00"/></marker>
+</defs>
+
+<!-- header -->
+<text x="80" y="78" class="kick">PureQoin TVK/2 · architecture</text>
+<text x="80" y="128" class="title">How a payment becomes final, and stays safe</text>
+<g transform="translate(1130,62)">
+  <line x1="0" y1="10" x2="40" y2="10" stroke="#0d0d0e" stroke-width="4"/>
+  <text x="54" y="16" class="t"><tspan class="tb" style="font-size:17px">ML-DSA</tspan>  fast, everyday signatures</text>
+  <line x1="0" y1="46" x2="40" y2="46" stroke="#ff4f00" stroke-width="4"/>
+  <text x="54" y="52" class="t"><tspan class="tb" style="font-size:17px">SLH-DSA</tspan>  hash-based safety net</text>
+</g>
+
+<!-- 1 wallet -->
+<rect x="80" y="190" width="380" height="330" rx="16" class="panel"/>
+<text x="106" y="226" class="num">1</text><text x="124" y="226" class="lab">Your wallet</text>
+<text x="106" y="252" class="sm">on your own computer; keys never leave it</text>
+<rect x="106" y="278" width="328" height="96" rx="10" class="card"/>
+<text x="128" y="314" class="tb">Everyday key</text>
+<text x="128" y="342" class="t">ML-DSA-44 · signs each payment</text>
+<rect x="106" y="394" width="328" height="100" rx="10" class="ocard"/>
+<text x="128" y="430" class="tb">Recovery key</text>
+<text x="128" y="458" class="t">SLH-DSA · kept offline, used</text>
+<text x="128" y="480" class="t">only to recover</text>
+
+<!-- arrow 1 -> 2 (line starts at the key card) -->
+<path d="M434 326H566" class="arr" marker-end="url(#ah)"/>
+<text x="520" y="308" class="tb" text-anchor="middle" style="font-size:17px">payment</text>
+<text x="520" y="354" class="sm" text-anchor="middle">signed, ≈ 3 KB</text>
+
+<!-- 2 validators -->
+<rect x="580" y="190" width="440" height="330" rx="16" class="panel"/>
+<text x="606" y="226" class="num">2</text><text x="624" y="226" class="lab">Four validators vote</text>
+<text x="606" y="252" class="sm">each checks the block, then signs a vote</text>
+<g text-anchor="middle">
+  <g transform="translate(652,326)"><circle r="38" fill="#0d0d0e"/><path d="M-13 1l9 9 17-19" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="66" class="t">Rust</text></g>
+  <g transform="translate(752,326)"><circle r="38" fill="#0d0d0e"/><path d="M-13 1l9 9 17-19" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="66" class="t">Rust</text></g>
+  <g transform="translate(852,326)"><circle r="38" fill="#0d0d0e"/><path d="M-13 1l9 9 17-19" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text y="66" class="t">Go</text></g>
+  <g transform="translate(952,326)"><circle r="37" fill="#fff" stroke="#0d0d0e" stroke-width="2" stroke-dasharray="5 5"/><text y="7" class="sm">late</text><text y="66" class="t">Go</text></g>
+</g>
+<text x="606" y="452" class="tb">3 of 4 votes = final, no confirmations</text>
+<text x="606" y="482" class="t">votes signed with ML-DSA-87, ≈ 0.5 ms each</text>
+
+<!-- arrow 2 -> 3 -->
+<path d="M1020 326H1106" class="arr" marker-end="url(#ah)"/>
+<text x="1063" y="308" class="tb" text-anchor="middle" style="font-size:17px">final</text>
+<text x="1063" y="354" class="sm" text-anchor="middle">≈ 1 s</text>
+
+<!-- 3 chain -->
+<rect x="1120" y="190" width="400" height="330" rx="16" class="panel"/>
+<text x="1146" y="226" class="num">3</text><text x="1164" y="226" class="lab">The chain</text>
+<text x="1146" y="252" class="sm">every block carries its votes</text>
+<g>
+  <rect x="1146" y="292" width="58" height="58" rx="6" fill="#0d0d0e"/>
+  <rect x="1220" y="292" width="58" height="58" rx="6" fill="#0d0d0e"/>
+  <rect x="1294" y="292" width="58" height="58" rx="6" fill="#0d0d0e"/>
+  <rect x="1368" y="292" width="58" height="58" rx="6" fill="#0d0d0e"/>
+  <rect x="1442" y="292" width="58" height="58" rx="6" fill="#fff" stroke="#0d0d0e" stroke-width="2"/>
+  <text x="1471" y="373" class="sm" text-anchor="middle">next</text>
+</g>
+<path d="M1146 372v10h280v-10" stroke="#ff4f00" stroke-width="3" fill="none"/>
+<rect x="1146" y="380" width="280" height="8" rx="4" fill="#ff4f00"/>
+<text x="1146" y="424" class="tb"><tspan class="o">Anchor</tspan> every few minutes</text>
+<text x="1146" y="452" class="t">SLH-DSA signatures re-certify the</text>
+<text x="1146" y="474" class="t">history, so it stays provable even</text>
+<text x="1146" y="496" class="t">if ML-DSA is broken later</text>
+
+<!-- 4 useful work -->
+<rect x="580" y="580" width="440" height="210" rx="16" class="panel"/>
+<path d="M800 580V524" class="arr" marker-end="url(#ah)"/>
+<text x="814" y="560" class="sm">jobs and checked answers</text>
+<text x="606" y="616" class="num">4</text><text x="624" y="616" class="lab">Useful work, not a hashing race</text>
+<g text-anchor="middle">
+  <rect x="606" y="636" width="110" height="44" rx="8" class="chip"/><text x="661" y="664" class="tb" style="font-size:17px">data</text>
+  <rect x="728" y="636" width="110" height="44" rx="8" class="chip"/><text x="783" y="664" class="tb" style="font-size:17px">SAT</text>
+  <rect x="850" y="636" width="110" height="44" rx="8" fill="#0d0d0e"/><text x="905" y="664" class="tb" style="font-size:17px;fill:#fff">AI</text>
+</g>
+<text x="606" y="720" class="t">Sponsors fund jobs; workers earn PQN.</text>
+<text x="606" y="744" class="t">Answers are checked before payment and</text>
+<text x="606" y="768" class="t">a cheating worker loses its deposit.</text>
+
+<!-- 5 sunset -->
+<rect x="80" y="580" width="380" height="210" rx="16" fill="#fff4ee" stroke="#ff4f00" stroke-width="2" stroke-dasharray="9 7"/>
+<path d="M270 494V574" class="oarr" marker-end="url(#oh)"/>
+<text x="106" y="616" class="num">5</text><text x="124" y="616" class="lab">If ML-DSA is ever broken</text>
+<text x="106" y="650" class="t"><tspan class="tb" style="font-size:18px">Sunset:</tspan> validators retire it with a</text>
+<text x="106" y="674" class="t">vote signed by SLH-DSA keys.</text>
+<text x="106" y="706" class="t">Owners move their coins with the</text>
+<text x="106" y="730" class="t">recovery key. Consensus continues</text>
+<text x="106" y="754" class="t">on SLH-DSA. No hard fork.</text>
+
+<!-- 6 verifier -->
+<rect x="1120" y="580" width="400" height="210" rx="16" class="panel"/>
+<path d="M1320 580V524" class="arr" marker-end="url(#ah)" style="stroke-dasharray:6 6"/>
+<text x="1334" y="560" class="sm">reads every block</text>
+<text x="1146" y="616" class="num">6</text><text x="1164" y="616" class="lab">Checked independently</text>
+<text x="1146" y="650" class="t">A Python verifier re-checks every</text>
+<text x="1146" y="674" class="t">block and every vote.</text>
+<text x="1146" y="706" class="t">Rust and Go clients, written</text>
+<text x="1146" y="730" class="t">separately from the documents,</text>
+<text x="1146" y="754" class="t">agree block by block.</text>
+
+<!-- footer -->
+<line x1="80" y1="826" x2="1520" y2="826" stroke="#c9cbcf" stroke-width="1.5"/>
+<text x="80" y="860" class="sm">Coins start at zero and are minted at 1 PQN per second of consensus time. No premine. Test networks only; test PQN has no value.</text>
+<text x="1520" y="860" class="tb" text-anchor="end" style="font-size:17px">pureqoin.com</text>
+</svg>
+</body></html>
